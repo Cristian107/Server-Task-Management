@@ -1,0 +1,47 @@
+services:
+  server:
+    build: .
+    environment:
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: 5000
+    ports:
+      - "5000:5000"
+    command: ["python", "server.py"]
+
+  client1:
+    build: .
+    depends_on:
+      - server
+    environment:
+      SERVER_HOST: server
+      SERVER_PORT: 5000
+      PROCESS_HOST: 0.0.0.0
+      PROCESS_PORT: 6001
+      ADVERTISE_HOST: client1
+      CLIENT_NAME: client1
+      TASK_TIMEOUT: 30
+    command: ["python", "client.py", "worker"]
+
+  client2:
+    build: .
+    depends_on:
+      - server
+    environment:
+      SERVER_HOST: server
+      SERVER_PORT: 5000
+      PROCESS_HOST: 0.0.0.0
+      PROCESS_PORT: 6002
+      ADVERTISE_HOST: client2
+      CLIENT_NAME: client2
+      TASK_TIMEOUT: 30
+    command: ["python", "client.py", "worker"]
+
+  requester:
+    build: .
+    depends_on:
+      - server
+    environment:
+      SERVER_HOST: server
+      SERVER_PORT: 5000
+      CLIENT_NAME: requester
+    command: ["python", "client.py", "submit", "tasks/exit_with_code.py", "0"]
